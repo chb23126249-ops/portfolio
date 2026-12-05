@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MY BUILDS: four channels of things I built</title>
+<meta name="description" content="A portfolio you flip through like late-night TV: every project plays on its own set.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Hallmark · shape: 3d tv pyramid then channel drum · genre: atmospheric · theme: custom · redesign: full · job: visit · idea: "a portfolio as a broadcast station: a real 3D pyramid of twelve mismatched sets, four of them your channels, then a drum that turns each site and its app icon into view" · vibe: "late-night broadcast, AWAKEN poster glow, plum to ember to tide, grain"
+ * paper: oklch(19% 0.035 334) · accent: oklch(70% 0.18 47) · display: Fragment Mono (Hangul falls to IBM Plex Sans KR) · body: IBM Plex Sans KR · hero: a three.js pyramid of 12 CRT sets on a glossy floor, headline left, one sentence right, action under the wall · nav: broadcast bar, clock, centred wordmark, channel readout · footer: sign-off line · imagery: the product (captures of the three live sites on the sets and in the drum) · signature: the stacked 3D wall where your real sites glow between test cards, code and a pixel Claude
+ * axes: dark/mono-display/warm · posture: Stage · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V5 · weakest: P, a TV wall can read as a gimmick; every lit channel is a real capture and every turn of the drum opens a real site, so the joke carries facts */
+/* Hallmark · waive 81 · set 10 on the wall shows colour bars, a test card, not a wash · a broadcast wall carries one off-air card, as in the user's TV reference */
+/* Hallmark · waive 64 · the clock, channel numbers and title card are set in Fragment Mono · mono is the material: the page is a broadcast readout, as in the user's TV reference */
+/* Hallmark · reworded "made by me." to "FOUR CHANNELS OF THINGS I BUILT" · the hero states the wall it sits beside */
+/* Hallmark · reworded "projects." to "Channels" · the list became a channel drum, its head is read by screen readers only */
+/* Hallmark · dismissed 77 · four channels are all the material there is; the drum gives each its own turn, so the page runs six screens */
+@import url("./tokens.css");
+@import url("./base.css");
+
+body { word-break: keep-all; }
+
+/* ---------- AWAKEN backdrop: plum sky, ember glow, tide floor, grain ---------- */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(34% 26% at 50% 50%, color-mix(in oklab, var(--color-flare) 30%, transparent), transparent 70%),
+    radial-gradient(70% 55% at 50% 54%, color-mix(in oklab, var(--color-accent) 55%, transparent), transparent 72%),
+    radial-gradient(90% 40% at 50% 100%, var(--color-tide), transparent),
+    radial-gradient(90% 40% at 50% 0%, var(--color-plum), transparent),
+    var(--color-paper); }
+body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-tooltip); pointer-events: none; opacity: 0.16; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"); }
+
+/* ---------- broadcast bar ---------- */
+.bar { position: fixed; inset: 0 0 auto; z-index: var(--z-sticky-nav); }
+.bar__in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; padding-block: var(--space-md); font-family: var(--font-display); font-size: var(--text-sm); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.bar__ch { justify-self: end; }
+.mark { display: grid; justify-items: center; text-decoration: none; color: var(--color-ink); padding: var(--space-2xs) var(--space-xs); border-radius: var(--radius-card); }
+.mark b { font-weight: 400; font-size: var(--text-xl); line-height: 1; }
+.mark span i { font-style: normal; }
+.mark span { display: flex; justify-content: space-between; width: 100%; margin-top: var(--space-2xs); font-size: var(--text-xs); color: var(--color-muted); }
+.mark:hover b { color: var(--color-accent); }
+.mark:active { opacity: 0.7; }
+
+/* ---------- hero ---------- */
+.hero { position: relative; overflow: clip; }
+.stack3d { position: absolute; inset: 0; z-index: 0; }
+.stack3d canvas { display: block; width: 100%; height: 100%; }
+.hero__in { position: relative; z-index: 1; min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; padding-block: var(--space-3xl) var(--space-xl); }
+.has-3d .hero__in { pointer-events: none; }
+.has-3d .hero__in > * { pointer-events: auto; }
+.has-3d .wall { visibility: hidden; }
+.hero__copy { position: absolute; left: var(--gutter); top: 27%; width: min(24vw, 24rem); z-index: var(--z-raised); }
+.onair { display: inline-block; background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-xs); font-weight: 600; padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-card); }
+.hero h1 { margin-top: var(--space-md); font-size: clamp(1.75rem, 1.6vw + 0.6rem, 2.75rem); line-height: 1.1; font-weight: 400; color: var(--color-ink); overflow-wrap: normal; text-wrap: balance; text-shadow: 0 2px 24px var(--color-paper); }
+.hero__aside { position: absolute; right: var(--gutter); top: 30%; max-width: 22ch; z-index: var(--z-raised); color: var(--color-ink-2); text-shadow: 0 2px 18px var(--color-paper); }
+.btn { display: inline-flex; align-items: center; min-height: 48px; padding: var(--space-sm) var(--space-lg); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; text-decoration: none; border-radius: var(--radius-pill); transition: transform var(--dur-micro) var(--ease-out), opacity var(--dur-micro); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: translateY(0) scale(0.98); opacity: 0.85; }
+.btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.hero__cta { position: relative; z-index: var(--z-raised); margin-top: var(--space-lg); }
+
+/* ---------- fallback wall (no WebGL, phones): flat CSS sets ---------- */
+.wall { container-type: inline-size; width: min(100%, 62vw, calc((100svh - 250px) * 1.42)); display: flex; flex-direction: column; align-items: center; gap: 0.5cqi;
+  -webkit-box-reflect: below 2px linear-gradient(transparent 78%, color-mix(in oklab, var(--color-glass) 30%, transparent)); }
+.wall__row { display: flex; align-items: flex-end; justify-content: center; gap: 0.5cqi; }
+.wall__row:nth-child(2) { margin-inline-start: 5cqi; }
+.wall__row:nth-child(3) { margin-inline-end: 3cqi; }
+.tv { --u: calc(var(--w, 20) * 1cqi); position: relative; display: grid; grid-template-rows: minmax(0, 1fr); width: var(--u); aspect-ratio: var(--ar, 1.3);
+  padding: calc(var(--u) * var(--pt, 0.07)) calc(var(--u) * var(--pr, 0.07)) calc(var(--u) * var(--pb, 0.1)) calc(var(--u) * var(--pl, 0.07));
+  border-radius: calc(var(--u) * var(--r, 0.05)); background: var(--body, var(--color-set));
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-ink) 16%, transparent), 0 1.4cqi 2cqi -1cqi var(--color-glass); color: inherit; text-decoration: none; }
+.tv__screen { position: relative; min-height: 0; overflow: hidden; border-radius: 10% / 14%; background: var(--color-glass); }
+.tv__screen > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.t-box { --ar: 1.42; --pt: 0.06; --pl: 0.06; --pb: 0.07; --pr: 0.27; --r: 0.035; --body: linear-gradient(160deg, var(--color-set-2), var(--color-set) 60%); }
+.t-bronze { --ar: 1.22; --pt: 0.085; --pl: 0.085; --pr: 0.085; --pb: 0.15; --r: 0.07; --body: linear-gradient(150deg, var(--color-bronze), var(--color-bronze-2) 55%, var(--color-bronze) 100%); }
+.t-portable { --ar: 1.18; --pt: 0.07; --pl: 0.07; --pr: 0.07; --pb: 0.17; --r: 0.08; --body: linear-gradient(170deg, var(--color-silver), var(--color-silver-2)); }
+.t-wide { --ar: 1.75; --pt: 0.045; --pl: 0.045; --pr: 0.045; --pb: 0.085; --r: 0.03; }
+.t-monitor { --ar: 1.05; --pt: 0.09; --pl: 0.09; --pr: 0.09; --pb: 0.25; --r: 0.04; --body: linear-gradient(170deg, var(--color-beige), var(--color-beige-2)); }
+.t-cube { --ar: 1.02; --pt: 0.14; --pl: 0.14; --pr: 0.14; --pb: 0.17; --r: 0.1; --body: var(--color-set-2); }
+.t-rabbit { --ar: 1.3; --pt: 0.08; --pl: 0.08; --pr: 0.08; --pb: 0.13; --r: 0.06; }
+a.tv { transition: transform var(--dur-short) var(--ease-out); }
+a.tv:hover { transform: translateY(-3px); }
+a.tv:active { transform: translateY(-1px) scale(0.98); }
+a.tv:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; }
+.s-bright { background: radial-gradient(60% 55% at 50% 50%, var(--color-ink), var(--color-flare) 30%, var(--color-accent) 75%, var(--color-bronze-2)); }
+.s-glow { background: radial-gradient(75% 65% at 50% 55%, var(--color-glow), var(--color-glass) 85%); }
+.s-error { display: grid; place-items: center; background: var(--color-tide); }
+.s-error span, .s-code span { position: relative; font-family: var(--font-display); font-size: clamp(0.4rem, 1.5cqi, var(--text-sm)); color: var(--color-ink); }
+.s-code { display: grid; place-items: center; background: var(--color-glass); }
+.s-code span { color: var(--color-flare); }
+.bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.bars i { background: var(--b); }
+.bars i:nth-child(1) { --b: var(--color-ink); } .bars i:nth-child(2) { --b: var(--color-flare); } .bars i:nth-child(3) { --b: var(--color-accent); } .bars i:nth-child(4) { --b: var(--color-glow); } .bars i:nth-child(5) { --b: var(--color-tide); } .bars i:nth-child(6) { --b: var(--color-plum); }
+.bars + span { position: absolute; inset: auto 0 16%; z-index: 2; margin-inline: auto; width: max-content; padding: var(--space-3xs) var(--space-xs); background: var(--color-glass); color: var(--color-ink); font-family: var(--font-display); font-size: clamp(0.375rem, 1.4cqi, var(--text-sm)); }
+
+/* ---------- channels: base is a plain list ---------- */
+.dial { padding-block: var(--section-gap-s); }
+.dial__stage { container-type: inline-size; display: grid; gap: var(--section-gap-s); max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.ch { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 4fr) minmax(0, 2fr); gap: var(--gap-columns); align-items: center; }
+.ch__shot { position: relative; margin: 0; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius-screen); background: var(--color-glass); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 14%, transparent), 0 40px 80px -30px var(--color-glass), 0 0 120px -40px color-mix(in oklab, var(--color-accent) 60%, transparent); }
+.ch__shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.ch__shot::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, color-mix(in oklab, var(--color-ink) 14%, transparent), transparent 40%); }
+.ch__shot .bars + span { font-size: var(--text-sm); }
+.ch__num { font-family: var(--font-display); font-size: var(--text-sm); color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.ch__name { margin-top: var(--space-sm); font-size: var(--text-section); line-height: 1.04; font-weight: 400; }
+.ch__desc { margin-top: var(--space-md); color: var(--color-ink-2); max-width: 34ch; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-md); }
+.chip { font-size: var(--text-xs); padding: var(--space-3xs) var(--space-sm); border: 1px solid var(--color-rule); border-radius: var(--radius-pill); color: var(--color-ink-2); }
+.chip--live { border-color: var(--color-flare); color: var(--color-flare); }
+.ch .btn { margin-top: var(--space-lg); }
+
+/* app icons, one per channel */
+.ch__icon { width: min(100%, 220px); justify-self: center; }
+.app { position: relative; display: grid; place-items: center; aspect-ratio: 1; border-radius: 23%; overflow: hidden; background: var(--app-bg); color: var(--app-ink);
+  box-shadow: inset 0 2px 0 color-mix(in oklab, var(--color-ink) 40%, transparent), inset 0 -10px 24px color-mix(in oklab, var(--color-glass) 45%, transparent), 0 0 0 1px color-mix(in oklab, var(--color-ink) 12%, transparent), 0 40px 70px -24px var(--color-glass), 0 0 90px -20px color-mix(in oklab, var(--app-glow) 70%, transparent); }
+.app::before { content: ""; position: absolute; inset: 0; background: radial-gradient(90% 60% at 25% 0%, color-mix(in oklab, var(--color-ink) 38%, transparent), transparent 60%); }
+.app svg { position: relative; width: 58%; height: auto; }
+.app--liftlog { --app-bg: linear-gradient(150deg, var(--color-flare), var(--color-accent) 55%, var(--color-bronze-2)); --app-ink: var(--color-glass); --app-glow: var(--color-accent); }
+.app--blackout { --app-bg: radial-gradient(80% 80% at 50% 40%, var(--color-set-2), var(--color-glass)); --app-ink: var(--color-ink-2); --app-glow: var(--color-accent); }
+.app--blackout .dot { fill: var(--color-accent); filter: drop-shadow(0 0 6px var(--color-accent)); }
+.app--chef { --app-bg: linear-gradient(160deg, var(--color-beige), var(--color-bronze) 70%, var(--color-bronze-2)); --app-ink: var(--color-glass); --app-glow: var(--color-flare); }
+.app--chef .blade { fill: var(--color-silver); } .app--chef .edge { fill: var(--color-ink); } .app--chef .handle { fill: var(--color-bronze-2); } .app--chef .drop { fill: var(--color-accent); } .app--chef .hole { fill: var(--color-silver-2); }
+.app--james { --app-bg: radial-gradient(90% 90% at 80% 15%, var(--color-set-2), var(--color-glass) 70%); --app-ink: var(--color-silver); --app-glow: var(--color-silver-2); }
+.app--james svg { width: 100%; }
+.app--james .web { stroke: var(--color-silver); stroke-width: 0.7; opacity: 0.75; }
+.app--james .thread { stroke: var(--color-ink-2); stroke-width: 0.6; }
+.app--james .wave { stroke: var(--color-flare); stroke-width: 0.9; opacity: 0.75; }
+.app--james .wave--2 { opacity: 0.35; }
+.app--james .legs { stroke: var(--color-ink-2); stroke-width: 1.6; }
+.app--james .body { fill: var(--color-ink-2); }
+.app--james .mark { stroke: var(--color-accent); stroke-width: 1.2; }
+
+/* drum mode (script-only, wide screens, motion allowed): the site and its icon turn into view together */
+.dial.is-dial { height: calc(var(--n) * 100svh); padding: 0; }
+.is-dial .dial__stage { position: sticky; top: 0; height: 100svh; display: block; max-width: none; padding-inline: 0; overflow: clip; }
+.is-dial .ch { position: absolute; inset: 0; display: block; pointer-events: none; }
+.is-dial .ch__shot { position: absolute; left: 5%; top: 50%; width: min(43cqi, 100svh); will-change: transform, opacity; }
+.is-dial .ch__icon { position: absolute; left: 85%; top: 50%; width: min(14cqi, 30svh); will-change: transform, opacity; }
+.is-dial .ch__info { position: absolute; z-index: var(--z-modal); left: 54%; top: 50%; width: min(24rem, 24cqi); opacity: 0; transform: translateY(-50%) translateY(18px); transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+.is-dial .ch.is-on .ch__info { opacity: 1; transform: translateY(-50%); pointer-events: auto; }
+
+/* ---------- sign-off ---------- */
+.end { padding-block: var(--section-gap) var(--space-2xl); }
+.end__line { font-family: var(--font-display); font-size: var(--text-section); line-height: 1.12; max-width: 24ch; }
+.end__meta { margin-top: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }
+
+@media (max-width: 60rem) {
+  .stack3d { display: none; }
+  .has-3d .wall { visibility: visible; }
+  .has-3d .hero__in { pointer-events: auto; }
+  .hero__in { display: flex; flex-direction: column; align-items: stretch; padding-block: 120px var(--space-xl); min-height: auto; }
+  .hero__copy, .hero__aside { position: static; width: auto; max-width: none; }
+  .hero__aside { margin-top: var(--space-md); }
+  .wall { width: 100%; margin-top: var(--space-xl); }
+  .hero__cta { align-self: flex-start; }
+  .ch { grid-template-columns: minmax(0, 1fr) 88px; grid-template-areas: "shot shot" "info icon"; align-items: start; }
+  .ch__shot { grid-area: shot; } .ch__info { grid-area: info; } .ch__icon { grid-area: icon; }
+  .bar__clock { visibility: hidden; }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="container bar__in">
+    <time class="bar__clock"></time>
+    <a class="mark" href="#top" aria-label="MY BUILDS, back to the top"><b>MY BUILDS</b><span aria-hidden="true"><i>ch 01 to 04</i><i>2026</i></span></a>
+    <span class="bar__ch hud__ch">ch 00</span>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="stack3d" aria-hidden="true"></div>
+    <div class="container hero__in">
+      <div class="hero__copy">
+        <span class="onair">on air</span>
+        <h1>FOUR CHANNELS OF THINGS I BUILT</h1>
+      </div>
+      <p class="hero__aside">Every project plays on its own set. Pick a screen to tune in.</p>
+
+      <!-- flat wall: shown on phones and when 3D can't run; its links also drive the 3D sets -->
+      <div class="wall">
+        <div class="wall__row">
+          <div class="tv t-rabbit" style="--w: 13" aria-hidden="true"><div class="tv__screen s-bright"></div></div>
+        </div>
+        <div class="wall__row">
+          <a class="tv t-bronze" href="#ch-chef" style="--w: 24" aria-label="Tune to 죽여주는 요리사">
+            <div class="tv__screen"><img src="images/screens/killer-chef-home-desktop.png" width="1440" height="900" alt=""></div>
+          </a>
+          <div class="tv t-cube" style="--w: 15" aria-hidden="true"><div class="tv__screen s-glow"></div></div>
+        </div>
+        <div class="wall__row">
+          <div class="tv t-monitor" style="--w: 17" aria-hidden="true"><div class="tv__screen s-error"><span>no signal</span></div></div>
+          <div class="tv t-box" style="--w: 30" aria-hidden="true"><div class="tv__screen s-code"><span>const tv</span></div></div>
+          <a class="tv t-portable" href="#ch-james" style="--w: 16" aria-label="Tune to With James">
+            <div class="tv__screen"><img src="images/screens/james-home-desktop.png" width="1440" height="900" alt=""></div>
+          </a>
+          <div class="tv t-cube" style="--w: 14" aria-hidden="true"><div class="tv__screen s-glow"></div></div>
+        </div>
+        <div class="wall__row">
+          <div class="tv t-wide" style="--w: 22" aria-hidden="true"><div class="tv__screen s-bright"></div></div>
+          <a class="tv t-box" href="#ch-blackout" style="--w: 27" aria-label="Tune to BLACK:OUT">
+            <div class="tv__screen"><img src="images/screens/blackout-home-desktop.png" width="1440" height="900" alt=""></div>
+          </a>
+          <div class="tv t-bronze" style="--w: 19" aria-hidden="true"><div class="tv__screen"><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div>
+          <div class="tv t-portable" style="--w: 15" aria-hidden="true"><div class="tv__screen s-code"><span>$ claude</span></div></div>
+          <div class="tv t-monitor" style="--w: 16" aria-hidden="true"><div class="tv__screen"></div></div>
+        </div>
+      </div>
+
+      <a class="btn hero__cta" href="#dial">Pick a channel</a>
+    </div>
+  </section>
+
+  <section class="dial" id="dial" style="--n: 4" aria-labelledby="dial-title">
+    <h2 id="dial-title" class="visually-hidden">Channels</h2>
+    <div class="dial__stage">
+      <article class="ch" id="ch-liftlog" tabindex="-1">
+        <figure class="ch__shot"><img src="images/screens/liftlog-home-desktop.png" width="1440" height="900" alt="LiftLog home screen: today's workout entry form"></figure>
+        <div class="ch__info">
+          <p class="ch__num">01 / 04</p>
+          <h3 class="ch__name">LiftLog</h3>
+          <p class="ch__desc">A workout log you can install on your phone like an app.</p>
+          <div class="chips"><span class="chip chip--live">On air</span><span class="chip">Web app</span></div>
+          <a class="btn" href="https://chb23126249-ops.github.io/liftlog/workout-log.html" target="_blank" rel="noopener">Open site</a>
+        </div>
+        <div class="ch__icon" aria-hidden="true"><span class="app app--liftlog">
+          <svg viewBox="0 0 100 100" fill="currentColor"><rect x="10" y="46" width="80" height="8" rx="4"/><rect x="15" y="28" width="9" height="44" rx="3.5"/><rect x="26" y="35" width="8" height="30" rx="3"/><rect x="76" y="28" width="9" height="44" rx="3.5"/><rect x="66" y="35" width="8" height="30" rx="3"/></svg>
+        </span></div>
+      </article>
+
+      <article class="ch" id="ch-blackout" tabindex="-1">
+        <figure class="ch__shot"><img src="images/screens/blackout-home-desktop.png" width="1440" height="900" alt="BLACK:OUT home screen: What if the world goes offline?"></figure>
+        <div class="ch__info">
+          <p class="ch__num">02 / 04</p>
+          <h3 class="ch__name">BLACK:OUT</h3>
+          <p class="ch__desc">A disaster-prep site built at a hackathon, for the day the internet goes dark.</p>
+          <div class="chips"><span class="chip chip--live">On air</span><span class="chip">Hackathon</span></div>
+          <a class="btn" href="https://chb23126249-ops.github.io/blackout/" target="_blank" rel="noopener">Open site</a>
+        </div>
+        <div class="ch__icon" aria-hidden="true"><span class="app app--blackout">
+          <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M33 22 A34 34 0 1 0 67 22"/><circle class="dot" cx="50" cy="40" r="7" stroke="none"/><circle class="dot" cx="50" cy="62" r="7" stroke="none"/></svg>
+        </span></div>
+      </article>
+
+      <article class="ch" id="ch-chef" tabindex="-1">
+        <figure class="ch__shot"><img src="images/screens/killer-chef-home-desktop.png" width="1440" height="900" alt="죽여주는 요리사 title screen: catch it, prep it, cook it"></figure>
+        <div class="ch__info">
+          <p class="ch__num">03 / 04</p>
+          <h3 class="ch__name" lang="ko">죽여주는 요리사</h3>
+          <p class="ch__desc">A pixel cooking game: catch it, prep it, cook it. Still in the kitchen, but playable now.</p>
+          <div class="chips"><span class="chip chip--live">Test broadcast</span><span class="chip">Pixel game</span></div>
+          <a class="btn" href="https://chb23126249-ops.github.io/killer-chef/" target="_blank" rel="noopener">Play now</a>
+        </div>
+        <div class="ch__icon" aria-hidden="true"><span class="app app--chef">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges"><g transform="rotate(-28 8 8)"><rect class="blade" x="2" y="4" width="8" height="5"/><rect class="edge" x="2" y="9" width="8" height="1"/><rect class="hole" x="8" y="5" width="1" height="1"/><rect class="handle" x="10" y="5" width="5" height="2"/><rect class="drop" x="3" y="10" width="1" height="2"/><rect class="drop" x="6" y="10" width="1" height="1"/></g></svg>
+        </span></div>
+      </article>
+
+      <article class="ch" id="ch-james" tabindex="-1">
+        <figure class="ch__shot"><img src="images/screens/james-home-desktop.png" width="1440" height="900" alt="With James: a full web in the corner with James on it, a fly heading in, and wave rings spreading from the cursor"></figure>
+        <div class="ch__info">
+          <p class="ch__num">04 / 04</p>
+          <h3 class="ch__name">With James</h3>
+          <p class="ch__desc">A pet spider named James, perched on his web. Feed him, shake the web, watch him grow.</p>
+          <div class="chips"><span class="chip chip--live">On air</span><span class="chip">Pet game</span></div>
+          <a class="btn" href="https://chb23126249-ops.github.io/james-spider/" target="_blank" rel="noopener">Open site</a>
+        </div>
+        <div class="ch__icon" aria-hidden="true"><span class="app app--james">
+          <svg viewBox="0 0 100 100" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="web" d="M80 18L72.2 107.7M80 18L42.0 99.6M80 18L16.4 81.6M80 18L-1.6 56.0M80 18L-9.7 25.8M80 18L-6.9 -5.3M80 18L6.3 -33.6M80 18L28.4 -55.7M80 18L56.7 -68.9M79.2 27.2L76.4 25.8L73.4 24.6L71.9 21.8L71.3 18.8L70.9 15.6L72.9 13.0L74.8 10.6L77.6 9.0M78.6 34.1L72.7 33.7L67.8 30.2L65.3 24.8L62.3 19.5L63.8 13.6L66.5 8.5L69.8 3.4L75.8 2.2M77.6 44.9L69.0 41.5L62.3 35.7L55.3 29.5L54.9 20.2L55.1 11.3L57.8 2.4L65.8 -2.3L73.1 -7.6M77.0 52.1L64.4 51.5L54.2 43.8L48.8 32.5L42.5 21.3L45.9 8.9L51.2 -2.2L58.4 -12.9L71.1 -15.3M75.9 65.1L61.0 58.8L45.2 52.8L38.4 37.4L34.0 22.0L32.5 5.3L43.2 -7.8L52.7 -21.0L67.5 -28.6M74.7 78.6L56.3 68.8L36.8 61.2L26.3 43.0L23.6 22.9L20.2 2.0L32.9 -15.0L46.7 -29.6L64.0 -41.6M73.6 90.6L50.9 80.3L26.7 71.3L15.9 47.9L9.9 24.1L7.1 -1.5L23.5 -21.6L38.4 -41.4L60.8 -53.8"/><path class="thread" d="M80 18L46 52"/><path class="wave" d="M15 82c2-6 9-7 13-5s7 4 5 8-8 6-13 4-6-4-5-7Z"/><path class="wave wave--2" d="M8 82c3-11 17-13 25-9s12 8 9 15-15 10-24 7-12-7-10-13Z"/><g class="spider" transform="translate(46 58) rotate(-28) scale(.46)"><path class="legs" d="M-3 -5L-9 -12.5L-12.5 -19.5L-13.5 -26M3 -5L9 -12.5L12.5 -19.5L13.5 -26M-3.6 -3.6L-11 -7.5L-17 -10.5L-21.5 -14.5M3.6 -3.6L11 -7.5L17 -10.5L21.5 -14.5M-3.6 -2L-11 1.5L-16 6.5L-19.5 11M3.6 -2L11 1.5L16 6.5L19.5 11M-3 -0.5L-9 6.5L-12 15.5L-13 23M3 -0.5L9 6.5L12 15.5L13 23"/><ellipse class="body" cx="0" cy="-3.2" rx="4.1" ry="4.8"/><ellipse class="body" cx="0" cy="9" rx="5.6" ry="7.8"/><path class="mark" d="M-3 6.5L0 8.2L3 6.5M-3.4 9.5L0 11.2L3.4 9.5"/></g></svg>
+        </span></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="end">
+  <div class="container">
+    <p class="end__line">That’s all for tonight. More channels are being built.</p>
+    <p class="end__meta">© 2026 my builds, made with Claude</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const dial = document.querySelector('.dial');
+  const chs = [...dial.querySelectorAll('.ch')];
+  const hudCh = document.querySelector('.hud__ch');
+  const clock = document.querySelector('.bar__clock');
+  const mq = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 60rem)');
+  let active = -1, ticking = false;
+
+  // broadcast clock, like "pm 11:33"
+  const tick = () => { const d = new Date(), h = d.getHours(); clock.textContent = `${h < 12 ? 'am' : 'pm'} ${(h % 12 || 12)}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  tick(); setInterval(tick, 30000);
+
+  // channel name scrambles in, screen readers get the real name only
+  const pool = '▚▞▙▟▛▜#%01';
+  chs.forEach((c) => {
+    const h = c.querySelector('.ch__name');
+    h.setAttribute('aria-label', h.textContent);
+    h.innerHTML = `<span aria-hidden="true">${h.textContent}</span>`;
+  });
+  const scramble = (h) => {
+    const span = h.firstElementChild, text = h.getAttribute('aria-label');
+    let f = 0;
+    clearInterval(h._t);
+    h._t = setInterval(() => {
+      span.textContent = [...text].map((ch, k) => (k < f / 2 || ch === ' ') ? ch : pool[Math.random() * pool.length | 0]).join('');
+      if (++f > text.length * 2) { clearInterval(h._t); span.textContent = text; }
+    }, 28);
+  };
+
+  // linger on each channel: the drum only turns in the middle 40% of each step
+  const dwell = (p) => { const i = Math.floor(p), t = p - i; const e = Math.min(1, Math.max(0, (t - 0.3) / 0.4)); return i + e * e * (3 - 2 * e); };
+
+  const setActive = (i) => {
+    if (i === active) return;
+    active = i;
+    chs.forEach((c, k) => c.classList.toggle('is-on', k === i));
+    scramble(chs[i].querySelector('.ch__name'));
+  };
+
+  const parts = chs.map((c) => ({ shot: c.querySelector('.ch__shot'), icon: c.querySelector('.ch__icon') }));
+  const update = () => {
+    ticking = false;
+    if (!dial.classList.contains('is-dial')) return;
+    const top = dial.getBoundingClientRect().top;
+    const p = dwell(Math.min(chs.length - 1, Math.max(0, -top / innerHeight)));
+    const R1 = parts[0].shot.offsetHeight * 1.05, R2 = parts[0].icon.offsetHeight * 1.4;
+    // both sides ride one drum: the next site rolls up from below, the last one rolls away over the top
+    parts.forEach(({ shot, icon }, i) => {
+      const o = i - p, a = Math.abs(o), op = a > 1.4 ? 0 : Math.max(0, 1 - a * 0.72);
+      shot.style.transform = `translateY(-50%) perspective(1600px) rotateY(16deg) translateZ(${-R1}px) rotateX(${-o * 62}deg) translateZ(${R1}px)`;
+      icon.style.transform = `translate(-50%, -50%) perspective(1100px) rotateY(-20deg) translateZ(${-R2}px) rotateX(${-o * 62}deg) translateZ(${R2}px) rotateZ(${o * -24}deg)`;
+      shot.style.opacity = icon.style.opacity = op;
+    });
+    setActive(Math.round(p));
+    hudCh.textContent = top > innerHeight / 2 ? 'ch 00' : `ch 0${active + 1}`;
+  };
+
+  const setMode = () => {
+    dial.classList.toggle('is-dial', mq.matches);
+    if (!mq.matches) {
+      parts.forEach(({ shot, icon }) => { shot.style.transform = icon.style.transform = shot.style.opacity = icon.style.opacity = ''; });
+      chs.forEach((c) => c.classList.remove('is-on'));
+      active = -1;
+      hudCh.textContent = 'ch 00';
+    }
+    update();
+  };
+  mq.addEventListener('change', setMode);
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener('resize', update);
+  setMode();
+
+  // a set on the wall tunes straight to its channel
+  document.querySelectorAll('a[href^="#ch-"]').forEach((a) => a.addEventListener('click', (e) => {
+    const i = chs.findIndex((c) => '#' + c.id === a.getAttribute('href'));
+    if (i < 0 || !dial.classList.contains('is-dial')) return;
+    e.preventDefault();
+    scrollTo({ top: dial.getBoundingClientRect().top + scrollY + i * innerHeight, behavior: 'smooth' });
+    chs[i].focus({ preventScroll: true });
+  }));
+})();
+</script>
+
+<!-- 3D wall: three.js from the CDN; if it can't load, the flat wall above stays -->
+<script src="images/screens/screens.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const host = document.querySelector('.stack3d');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const main = async () => {
+  if (!matchMedia('(min-width: 60rem)').matches || !window.SCREENS) return;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { return; } // no WebGL: the flat wall stays
+  await document.fonts.ready;
+
+  // every colour comes from tokens.css
+  const root = getComputedStyle(document.documentElement);
+  const tok = (n) => root.getPropertyValue(n).trim();
+  const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const col = (n) => { px.clearRect(0, 0, 1, 1); px.fillStyle = tok(n); px.fillRect(0, 0, 1, 1); const [r, g, b] = px.getImageData(0, 0, 1, 1).data; return new THREE.Color(`rgb(${r},${g},${b})`); };
+  const mono = (s) => `${s}px "Fragment Mono", monospace`;
+
+  // ---------- what the screens show ----------
+  const SW = 512, SH = 384;
+  const paint = (draw, w = SW, h = SH) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); draw(g);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    return { c, g, t };
+  };
+  const crt = (g) => {
+    g.save(); g.globalAlpha = 0.2; g.fillStyle = tok('--color-glass');
+    for (let y = 0; y < SH; y += 3) g.fillRect(0, y, SW, 1);
+    g.restore();
+    const v = g.createRadialGradient(SW / 2, SH / 2, SH * 0.3, SW / 2, SH / 2, SH * 0.85);
+    v.addColorStop(0, 'transparent'); v.addColorStop(1, tok('--color-glass'));
+    g.save(); g.globalAlpha = 0.75; g.fillStyle = v; g.fillRect(0, 0, SW, SH); g.restore();
+    // rounded CRT corners
+    g.fillStyle = tok('--color-glass'); g.beginPath(); g.rect(0, 0, SW, SH); g.roundRect(4, 4, SW - 8, SH - 8, 46); g.fill('evenodd');
+  };
+  const fill = (g, n) => { g.fillStyle = tok(n); g.fillRect(0, 0, SW, SH); };
+  const radial = (g, stops, r = 0.62) => { const gr = g.createRadialGradient(SW / 2, SH / 2, 0, SW / 2, SH / 2, SW * r); stops.forEach(([o, n]) => gr.addColorStop(o, tok(n))); g.fillStyle = gr; g.fillRect(0, 0, SW, SH); };
+  const text = (g, lines, size, lh, x0, y0) => {
+    g.font = mono(size); g.textBaseline = 'top';
+    lines.forEach((parts, i) => { let x = x0; parts.forEach(([s, n]) => { g.fillStyle = tok(n); g.fillText(s, x, y0 + i * lh); x += g.measureText(s).width; }); });
+  };
+
+  const SCREENS = {
+    shot: (key) => {
+      const s = paint((g) => fill(g, '--color-glass'));
+      const im = new Image();
+      im.onload = () => { const w = im.width * SH / im.height; s.g.drawImage(im, (SW - w) / 2, 0, w, SH); crt(s.g); s.t.needsUpdate = true; };
+      im.src = window.SCREENS[key];
+      return { ...s, glow: '--color-flare', gi: 0.08 };
+    },
+    bright: () => ({ ...paint((g) => { radial(g, [[0, '--color-ink'], [0.3, '--color-ink'], [0.55, '--color-flare'], [1, '--color-accent']], 0.7); crt(g); }), glow: '--color-flare', gi: 0.9, light: 6 }),
+    warm: () => ({ ...paint((g) => { radial(g, [[0, '--color-flare'], [0.45, '--color-accent'], [1, '--color-bronze-2']]); crt(g); }), glow: '--color-accent', gi: 0.7, light: 4 }),
+    nosignal: () => ({ ...paint((g) => {
+      fill(g, '--color-tide');
+      g.fillStyle = tok('--color-glass'); g.fillRect(SW / 2 - 140, SH / 2 - 36, 280, 72);
+      g.fillStyle = tok('--color-ink'); g.font = mono(36); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NO SIGNAL', SW / 2, SH / 2 + 2);
+      g.font = mono(18); g.fillStyle = tok('--color-ink-2'); g.fillText('input 2', SW / 2, SH / 2 + 70);
+      crt(g);
+    }), glow: '--color-tide', gi: 0.5 }),
+    code: () => ({ ...paint((g) => {
+      fill(g, '--color-glass');
+      const L = [
+        [['const ', '--color-accent'], ['wall', '--color-ink'], [' = ', '--color-muted'], ['stack', '--color-flare'], ['(12);', '--color-muted']],
+        [['wall', '--color-ink'], ['.forEach', '--color-flare'], ['((tv) => {', '--color-muted']],
+        [['  if ', '--color-accent'], ['(tv.', '--color-muted'], ['live', '--color-ink'], [')', '--color-muted']],
+        [['    tv.', '--color-muted'], ['glow', '--color-flare'], ['();', '--color-muted']],
+        [['  else ', '--color-accent'], ['tv.', '--color-muted'], ['hiss', '--color-flare'], ['();', '--color-muted']],
+        [['});', '--color-muted']],
+        [],
+        [['// four channels on air', '--color-silver-2']],
+        [['export default ', '--color-accent'], ['wall', '--color-ink'], [';', '--color-muted']],
+      ];
+      g.font = mono(18); g.fillStyle = tok('--color-silver-2'); L.forEach((_, i) => g.fillText(String(i + 1), 30, 40 + i * 34));
+      text(g, L, 21, 34, 66, 38);
+      g.fillStyle = tok('--color-flare'); g.fillRect(66, 40 + 9 * 34, 12, 24);
+      crt(g);
+    }), glow: '--color-glow', gi: 0.35 }),
+    term: () => ({ ...paint((g) => {
+      radial(g, [[0, '--color-set-2'], [1, '--color-glass']]);
+      text(g, [
+        [['~/builds ', '--color-ink-2'], ['$ ', '--color-accent'], ['claude', '--color-ink']],
+        [],
+        [['✻ ', '--color-accent'], ['Welcome to Claude Code', '--color-ink']],
+        [],
+        [['> ', '--color-muted'], ['make the TVs glow', '--color-ink']],
+        [['● ', '--color-flare'], ['Stacking the wall…', '--color-ink-2']],
+        [['  ⎿ 12 sets, 4 on air', '--color-muted']],
+      ], 22, 38, 40, 50);
+      crt(g);
+    }), glow: '--color-accent', gi: 0.3 }),
+    clawd: () => ({ ...paint((g) => {
+      radial(g, [[0, '--color-glow'], [1, '--color-glass']], 0.7);
+      const P = ['..XXXXXXXX..', '..XBXXXXBX..', 'XXXBXXXXBXXX', 'XXXXXXXXXXXX', '..XXXXXXXX..', '..X.X..X.X..', '..X.X..X.X..'];
+      const s = 24, x0 = SW / 2 - 6 * s, y0 = SH / 2 - 4.6 * s;
+      P.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = tok(ch === 'B' ? '--color-glass' : '--color-accent'); g.fillRect(x0 + x * s, y0 + y * s, s, s); }));
+      g.fillStyle = tok('--color-flare'); [[70, 70], [430, 96], [96, 300], [420, 290]].forEach(([x, y]) => { g.fillRect(x, y - 8, 4, 20); g.fillRect(x - 8, y, 20, 4); });
+      g.font = mono(22); g.textAlign = 'center'; g.fillStyle = tok('--color-ink-2'); g.fillText('claude', SW / 2, SH - 70);
+      crt(g);
+    }), glow: '--color-accent', gi: 0.45 }),
+    bars: () => ({ ...paint((g) => {
+      ['--color-ink', '--color-flare', '--color-accent', '--color-glow', '--color-tide', '--color-plum'].forEach((n, i) => { g.fillStyle = tok(n); g.fillRect(i * SW / 6, 0, SW / 6 + 1, SH * 0.72); });
+      fill2(g);
+      crt(g);
+    }), glow: '--color-ink', gi: 0.35 }),
+    off: () => ({ ...paint((g) => {
+      const l = g.createLinearGradient(0, 0, SW, SH); l.addColorStop(0, tok('--color-set-2')); l.addColorStop(1, tok('--color-glass'));
+      g.fillStyle = l; g.fillRect(0, 0, SW, SH); crt(g);
+    }) }),
+    static: () => {
+      const s = paint(() => {}, 128, 96);
+      s.t.magFilter = THREE.NearestFilter;
+      const img = s.g.createImageData(128, 96);
+      s.update = () => { const d = img.data; for (let i = 0; i < d.length; i += 4) { const v = 40 + Math.random() * 190 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; } s.g.putImageData(img, 0, 0); s.t.needsUpdate = true; };
+      s.update();
+      return { ...s, glow: '--color-silver', gi: 0.25 };
+    },
+  };
+  function fill2(g) { ['--color-tide', '--color-glass', '--color-ink-2', '--color-glass'].forEach((n, i) => { g.fillStyle = tok(n); g.fillRect(i * SW / 4, SH * 0.72, SW / 4 + 1, SH * 0.28); }); }
+
+  // ---------- the sets ----------
+  const M = (n, o) => new THREE.MeshStandardMaterial({ color: col(n), ...o });
+  const MAT = {
+    set: M('--color-set', { roughness: 0.42, metalness: 0.25 }),
+    set2: M('--color-set-2', { roughness: 0.5, metalness: 0.2 }),
+    bronze: M('--color-bronze', { roughness: 0.3, metalness: 0.8 }),
+    silver: M('--color-silver', { roughness: 0.32, metalness: 0.7 }),
+    beige: M('--color-beige', { roughness: 0.72, metalness: 0 }),
+    glass: M('--color-glass', { roughness: 0.15, metalness: 0.3 }),
+    knob: M('--color-silver-2', { roughness: 0.3, metalness: 0.8 }),
+  };
+  const grilleTex = paint((g) => { g.clearRect(0, 0, 64, 64); g.fillStyle = tok('--color-glass'); for (let x = 0; x < 64; x += 6) g.fillRect(x, 0, 3, 64); }, 64, 64).t;
+  const grille = new THREE.MeshBasicMaterial({ map: grilleTex, transparent: true, opacity: 0.8 });
+  const glowTex = paint((g) => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, tok('--color-ink')); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); }, 128, 128).t;
+
+  //         aspect, padding top/right/bottom/left (of width), depth, body
+  const TYPE = {
+    box: [1.42, [0.06, 0.27, 0.07, 0.06], 0.72, 'set'],
+    bronze: [1.22, [0.085, 0.085, 0.15, 0.085], 0.7, 'bronze'],
+    portable: [1.18, [0.07, 0.07, 0.17, 0.07], 0.62, 'silver'],
+    wide: [1.75, [0.045, 0.045, 0.085, 0.045], 0.55, 'set'],
+    monitor: [1.05, [0.09, 0.09, 0.25, 0.09], 0.85, 'beige'],
+    cube: [1.02, [0.14, 0.14, 0.17, 0.14], 0.9, 'set2'],
+    rabbit: [1.3, [0.08, 0.08, 0.13, 0.08], 0.75, 'set'],
+  };
+  const animated = [], lights = [];
+  const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
+
+  function makeSet(type, w, kind, href) {
+    const [ar, pad, dk, body] = TYPE[type];
+    const h = w / ar, d = w * dk, [pt, pr, pb, pl] = pad.map((v) => v * w);
+    const g = new THREE.Group();
+    g.add(mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(w, h) * 0.07), MAT[body], 0, h / 2, 0));
+    const sw = w - pl - pr, sh = h - pt - pb, sx = -w / 2 + pl + sw / 2, sy = h - pt - sh / 2, front = d / 2;
+    g.add(mesh(new RoundedBoxGeometry(sw * 1.05, sh * 1.07, 0.06, 2, 0.03), MAT.glass, sx, sy, front));
+    const [k, arg] = kind.split(':');
+    const s = SCREENS[k](arg);
+    if (s.update) animated.push(s);
+    g.add(mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshBasicMaterial({ map: s.t, toneMapped: false }), sx, sy, front + 0.032));
+    if (s.glow) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col(s.glow), transparent: true, opacity: s.gi, blending: THREE.AdditiveBlending, depthWrite: false }));
+      sp.scale.set(sw * 2.2, sh * 2.4, 1); sp.position.set(sx, sy, front + 0.1); g.add(sp);
+    }
+    if (s.light) { const l = new THREE.PointLight(col(s.glow), s.light, w * 3.2, 1.6); l.position.set(sx, sy, front + 0.4); g.add(l); lights.push(l); }
+    const knob = (x, y, r) => { const m = mesh(new THREE.CylinderGeometry(r, r, 0.08, 24), MAT.knob, x, y, front + 0.03); m.rotation.x = Math.PI / 2; g.add(m); };
+    const strip = (x, y, ww, hh) => g.add(mesh(new THREE.PlaneGeometry(ww, hh), grille, x, y, front + 0.004));
+    if (type === 'box') { const cx = w / 2 - pr / 2; knob(cx, h * 0.75, w * 0.04); knob(cx, h * 0.55, w * 0.03); strip(cx, h * 0.24, pr * 0.6, h * 0.3); }
+    if (type === 'bronze') strip(w * 0.22, pb * 0.48, w * 0.32, pb * 0.4);
+    if (type === 'portable') {
+      const hd = mesh(new THREE.TorusGeometry(w * 0.26, w * 0.02, 10, 32, Math.PI), MAT.knob, 0, h, 0); g.add(hd);
+      strip(-w * 0.22, pb * 0.5, w * 0.36, pb * 0.45); knob(w * 0.3, pb * 0.5, w * 0.035);
+    }
+    if (type === 'wide') strip(0, pb * 0.5, w * 0.3, pb * 0.4);
+    if (type === 'monitor') { g.add(mesh(new THREE.BoxGeometry(w * 0.38, w * 0.028, 0.03), MAT.glass, -w * 0.14, pb * 0.45, front)); knob(w * 0.3, pb * 0.45, w * 0.03); }
+    if (type === 'rabbit') {
+      g.add(mesh(new THREE.SphereGeometry(w * 0.08, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), MAT.knob, 0, h, -d * 0.1));
+      [-0.42, 0.42].forEach((a) => { const pv = new THREE.Group(); pv.position.set(0, h, -d * 0.1); pv.rotation.z = a; pv.add(mesh(new THREE.CylinderGeometry(0.012, 0.012, w * 1.5, 6), MAT.knob, 0, w * 0.75, 0)); g.add(pv); });
+    }
+    g.userData = { w, h, d, href };
+    return g;
+  }
+
+  // the wall: rows from the floor up, each set sits on whatever is under it
+  const ROWS = [
+    [['wide', 2.2, 'warm'], ['box', 2.7, 'shot:blackout', '#ch-blackout'], ['bronze', 1.9, 'bars'], ['portable', 1.5, 'term'], ['monitor', 1.6, 'off']],
+    [['monitor', 1.7, 'nosignal'], ['box', 3.0, 'code'], ['portable', 1.6, 'shot:james', '#ch-james'], ['cube', 1.4, 'static']],
+    [['bronze', 2.4, 'shot:chef', '#ch-chef'], ['cube', 1.5, 'clawd']],
+    [['rabbit', 1.3, 'bright']],
+  ];
+  const SHIFT = [0, -0.25, 0.45, 0.05], GAP = 0.05;
+  const wall = new THREE.Group(), links = [];
+  let below = [], n = 0;
+  ROWS.forEach((row, r) => {
+    const total = row.reduce((s, [, w]) => s + w, 0) + GAP * (row.length - 1);
+    let x = -total / 2 + SHIFT[r];
+    const placed = [];
+    row.forEach(([type, w, kind, href]) => {
+      const set = makeSet(type, w, kind, href), { h, d } = set.userData;
+      const under = below.filter((b) => b.x1 > x + 0.1 && b.x0 < x + w - 0.1).map((b) => b.top);
+      const base = under.length ? Math.max(...under) : 0;
+      const j = Math.sin(++n * 12.9898) * 0.5;
+      set.position.set(x + w / 2, base, -d / 2 + j * 0.25);
+      set.rotation.y = j * 0.12;
+      set.userData.y = base;
+      placed.push({ x0: x, x1: x + w, top: base + h });
+      wall.add(set); if (href) links.push(set);
+      x += w + GAP;
+    });
+    below = placed;
+  });
+
+  // reflection on the glossy floor: the same wall upside down, faint
+  const ghost = wall.clone(true);
+  const faint = new Map();
+  ghost.scale.y = -1;
+  ghost.traverse((o) => {
+    if (o.isLight) { o.visible = false; return; }
+    if (!o.material) return;
+    if (!faint.has(o.material)) { const m = o.material.clone(); m.transparent = true; m.opacity = (o.material.opacity ?? 1) * 0.16; m.depthWrite = false; faint.set(o.material, m); }
+    o.material = faint.get(o.material);
+  });
+
+  const scene = new THREE.Scene();
+  const rig = new THREE.Group(); rig.add(wall, ghost); scene.add(rig);
+  const floorTex = paint((g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, tok('--color-accent')); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); }, 256, 256).t;
+  const sheen = mesh(new THREE.PlaneGeometry(16, 5), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 0.005, 0.5);
+  sheen.rotation.x = -Math.PI / 2; rig.add(sheen);
+  // the floor swallows the reflection as it comes toward the camera
+  const floorFade = paint((g) => {
+    const l = g.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, 'transparent'); l.addColorStop(0.06, 'transparent'); l.addColorStop(0.2, tok('--color-paper')); l.addColorStop(0.6, tok('--color-tide'));
+    g.fillStyle = l; g.fillRect(0, 0, 256, 256);
+    g.globalCompositeOperation = 'destination-in';
+    const s = g.createLinearGradient(0, 0, 256, 0); s.addColorStop(0, 'transparent'); s.addColorStop(0.1, tok('--color-ink')); s.addColorStop(0.9, tok('--color-ink')); s.addColorStop(1, 'transparent');
+    g.fillStyle = s; g.fillRect(0, 0, 256, 256);
+  }, 256, 256).t;
+  const floor = mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ map: floorFade, transparent: true, depthWrite: false, toneMapped: false }), 0, 0.004, 13);
+  floor.rotation.x = -Math.PI / 2; floor.renderOrder = 10; rig.add(floor);
+
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.35;
+  scene.add(new THREE.AmbientLight(col('--color-plum'), 1.2));
+  const key = new THREE.DirectionalLight(col('--color-flare'), 2.2); key.position.set(4, 7, 9); scene.add(key);
+  const fillL = new THREE.DirectionalLight(col('--color-glow'), 2); fillL.position.set(-7, 3, 5); scene.add(fillL);
+  const rim = new THREE.DirectionalLight(col('--color-tide'), 2.5); rim.position.set(2, 5, -8); scene.add(rim);
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  host.appendChild(renderer.domElement);
+  document.documentElement.classList.add('has-3d');
+
+  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
+  const size = new THREE.Box3().setFromObject(wall).getSize(new THREE.Vector3());
+  const base = new THREE.Vector3(), look = new THREE.Vector3();
+  const fit = () => {
+    const w = host.clientWidth, h = host.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const dist = Math.max(size.y / 0.8 / 2 / t, size.x / 0.6 / 2 / t / camera.aspect);
+    base.set(0, size.y * 0.6, dist); look.set(0, size.y * 0.4, 0);
+  };
+  fit(); camera.position.copy(base);
+  new ResizeObserver(fit).observe(host);
+
+  // hover a channel set to lift it, click to tune in
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(9, 9), aim = { x: 0, y: 0 };
+  let hot = null;
+  host.addEventListener('pointermove', (e) => {
+    const r = host.getBoundingClientRect();
+    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    aim.x = ptr.x; aim.y = ptr.y;
+  });
+  host.addEventListener('pointerleave', () => { ptr.set(9, 9); aim.x = aim.y = 0; });
+  host.addEventListener('click', () => { if (hot) document.querySelector(`.wall a[href="${hot.userData.href}"]`)?.click(); });
+
+  let running = false, frame = 0;
+  const loop = (t) => {
+    if (!running) return;
+    requestAnimationFrame(loop);
+    frame++;
+    if (!still && frame % 3 === 0) animated.forEach((s) => s.update());
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(links, true)[0];
+    let o = hit?.object; while (o && !o.userData.href) o = o.parent;
+    hot = o || null;
+    host.style.cursor = hot ? 'pointer' : '';
+    links.forEach((s) => { const goal = s.userData.y + (s === hot ? 0.08 : 0); s.position.y += (goal - s.position.y) * 0.2; });
+    const k = still ? 0 : 1;
+    camera.position.x += (base.x + aim.x * 1.1 * k - camera.position.x) * 0.05;
+    camera.position.y += (base.y + aim.y * 0.5 * k - camera.position.y) * 0.05;
+    camera.position.z = base.z;
+    if (!still) { rig.rotation.y = Math.sin(t * 0.00025) * 0.05; lights.forEach((l, i) => { l.intensity = (i ? 4 : 6) * (0.92 + Math.sin(t * 0.004 + i) * 0.08); }); }
+    camera.lookAt(look);
+    renderer.render(scene, camera);
+  };
+  new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was) requestAnimationFrame(loop); }).observe(host);
+};
+main();
+</script>
+</body>
+</html>
