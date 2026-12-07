@@ -51,7 +51,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-tooltip);
 
 /* ---------- hero ---------- */
 .hero { position: relative; overflow: clip; }
-.stack3d { position: absolute; inset: 0; z-index: 0; }
+.stack3d { position: absolute; inset: 0; z-index: 0; mask-image: linear-gradient(to bottom, var(--color-ink) 70%, transparent); } /* the floor melts into the backdrop instead of ending on a hard line */
 .stack3d canvas { display: block; width: 100%; height: 100%; }
 .hero__in { position: relative; z-index: 1; min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; padding-block: var(--space-3xl) var(--space-xl); }
 .has-3d .hero__in { pointer-events: none; }
@@ -598,7 +598,7 @@ const main = async () => {
   ghost.traverse((o) => {
     if (o.isLight) { o.visible = false; return; }
     if (!o.material) return;
-    if (!faint.has(o.material)) { const m = o.material.clone(); m.transparent = true; m.opacity = (o.material.opacity ?? 1) * 0.16; m.depthWrite = false; faint.set(o.material, m); }
+    if (!faint.has(o.material)) { const m = o.material.clone(); m.transparent = true; m.opacity = (o.material.opacity ?? 1) * 0.25; m.depthWrite = false; faint.set(o.material, m); }
     o.material = faint.get(o.material);
   });
 
