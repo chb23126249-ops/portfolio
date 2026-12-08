@@ -572,6 +572,7 @@ const main = async () => {
   const SHIFT = [0, -0.25, 0.45, 0.05], GAP = 0.05;
   const wall = new THREE.Group(), links = [];
   let below = [], n = 0;
+  const layout = [];
   ROWS.forEach((row, r) => {
     const total = row.reduce((s, [, w]) => s + w, 0) + GAP * (row.length - 1);
     let x = -total / 2 + SHIFT[r];
@@ -584,12 +585,27 @@ const main = async () => {
       set.position.set(x + w / 2, base, -d / 2 + j * 0.25);
       set.rotation.y = j * 0.12;
       set.userData.y = base;
-      placed.push({ x0: x, x1: x + w, top: base + h });
+      placed.push({ x0: x, x1: x + w, top: base + h, base });
       wall.add(set); if (href) links.push(set);
       x += w + GAP;
     });
-    below = placed;
+    below = placed; layout.push(placed);
   });
+
+  // set 3 rests on set 9's corner and hangs over set 8: a stack of tapes fills the gap so it sits on something
+  {
+    const s8 = layout[0][0], s3 = layout[1][0];
+    const x0 = Math.max(s8.x0, s3.x0) + 0.06, x1 = s8.x1 - 0.04, tw = (x1 - x0) * 0.9, th = (s3.base - s8.top - 0.004) / 3;
+    const label = (txt) => paint((c) => { c.fillStyle = tok('--color-beige'); c.fillRect(0, 0, 512, 96); c.font = mono(46); c.fillStyle = tok('--color-glass'); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, 256, 50); }, 512, 96).t;
+    const tapes = new THREE.Group(), dx = [0.03, -0.05, 0.04], ry = [0.03, -0.07, 0.05];
+    ['LIFTLOG', 'BLACK:OUT', 'WITH JAMES'].forEach((name, i) => {
+      const t = new THREE.Group();
+      t.add(mesh(new RoundedBoxGeometry(tw, th - 0.006, 0.62, 2, 0.02), MAT.set, 0, th / 2, 0));
+      t.add(mesh(new THREE.PlaneGeometry(tw * 0.62, th * 0.6), new THREE.MeshBasicMaterial({ map: label(name), toneMapped: false }), -tw * 0.08, th / 2, 0.312));
+      t.position.set(dx[i], i * th, 0.19); t.rotation.y = ry[i]; tapes.add(t);
+    });
+    tapes.position.set((x0 + x1) / 2, s8.top, -0.45); wall.add(tapes);
+  }
 
   // reflection on the glossy floor: the same wall upside down, faint
   const ghost = wall.clone(true);
