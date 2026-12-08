@@ -51,7 +51,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-tooltip);
 
 /* ---------- hero ---------- */
 .hero { position: relative; overflow: clip; }
-.stack3d { position: absolute; inset: 0; z-index: 0; mask-image: linear-gradient(to bottom, var(--color-ink) 70%, transparent); } /* the floor melts into the backdrop instead of ending on a hard line */
+.stack3d { position: absolute; inset: 0; z-index: 0; mask-image: linear-gradient(to bottom, var(--color-ink) 88%, transparent); } /* the floor melts into the backdrop instead of ending on a hard line */
 .stack3d canvas { display: block; width: 100%; height: 100%; }
 .hero__in { position: relative; z-index: 1; min-height: 100svh; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: end; padding-block: var(--space-3xl) var(--space-xl); }
 .has-3d .hero__in { pointer-events: none; }
@@ -614,22 +614,25 @@ const main = async () => {
   ghost.traverse((o) => {
     if (o.isLight) { o.visible = false; return; }
     if (!o.material) return;
-    if (!faint.has(o.material)) { const m = o.material.clone(); m.transparent = true; m.opacity = (o.material.opacity ?? 1) * 0.25; m.depthWrite = false; faint.set(o.material, m); }
+    if (!faint.has(o.material)) { const m = o.material.clone(); m.transparent = true; m.opacity = (o.material.opacity ?? 1) * 0.35; m.depthWrite = false; faint.set(o.material, m); }
     o.material = faint.get(o.material);
   });
 
   const scene = new THREE.Scene();
   const rig = new THREE.Group(); rig.add(wall, ghost); scene.add(rig);
   const floorTex = paint((g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, tok('--color-accent')); r.addColorStop(1, 'transparent'); g.fillStyle = r; g.fillRect(0, 0, 256, 256); }, 256, 256).t;
-  const sheen = mesh(new THREE.PlaneGeometry(16, 5), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 0.005, 0.5);
+  const sheen = mesh(new THREE.PlaneGeometry(16, 5), new THREE.MeshBasicMaterial({ map: floorTex, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }), 0, 0.005, 0.5);
   sheen.rotation.x = -Math.PI / 2; rig.add(sheen);
   // the floor swallows the reflection as it comes toward the camera
   const floorFade = paint((g) => {
-    const l = g.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, 'transparent'); l.addColorStop(0.06, 'transparent'); l.addColorStop(0.2, tok('--color-paper')); l.addColorStop(0.6, tok('--color-tide'));
+    const l = g.createLinearGradient(0, 0, 0, 256); l.addColorStop(0, tok('--color-paper')); l.addColorStop(0.6, tok('--color-tide'));
     g.fillStyle = l; g.fillRect(0, 0, 256, 256);
     g.globalCompositeOperation = 'destination-in';
     const s = g.createLinearGradient(0, 0, 256, 0); s.addColorStop(0, 'transparent'); s.addColorStop(0.1, tok('--color-ink')); s.addColorStop(0.9, tok('--color-ink')); s.addColorStop(1, 'transparent');
     g.fillStyle = s; g.fillRect(0, 0, 256, 256);
+    // clear right under the sets, then covers slowly so the reflection runs long, like a wet floor
+    const v = g.createLinearGradient(0, 0, 0, 256); v.addColorStop(0, 'transparent'); v.addColorStop(0.07, 'transparent'); v.addColorStop(0.8, tok('--color-ink'));
+    g.fillStyle = v; g.fillRect(0, 0, 256, 256);
   }, 256, 256).t;
   const floor = mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ map: floorFade, transparent: true, depthWrite: false, toneMapped: false }), 0, 0.004, 13);
   floor.rotation.x = -Math.PI / 2; floor.renderOrder = 10; rig.add(floor);
